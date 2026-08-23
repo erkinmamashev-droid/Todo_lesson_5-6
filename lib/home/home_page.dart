@@ -101,7 +101,15 @@ class _MyHomePageState extends State<MyHomePage> {
   }
 
   void _onSettingsTap() {
-    Navigator.of(context).push(MaterialPageRoute(builder: (_) => SettingsPage(isDarkTheme: widget.isDarkTheme, onThemeChanged: widget.onThemeChanged)));
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => SettingsPage(
+          isDarkTheme: widget.isDarkTheme,
+          onThemeChanged: widget.onThemeChanged,
+          repository: cubit.repository,
+        ),
+      ),
+    );
   }
 
   Future<void> _onTodoTap(int index) async {
