@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:todo_lesson_2/database/app_repository.dart';
 import 'package:todo_lesson_2/database/todo.dart';
 import 'package:todo_lesson_2/details/details_cubit.dart';
+import 'package:todo_lesson_2/details/details_state.dart';
 
 class DetailsPage extends StatefulWidget {
   final int index;
@@ -42,37 +43,49 @@ class _DetailsPageState extends State<DetailsPage> {
   Widget build(BuildContext context) {
     return BlocProvider.value(
       value: _cubit,
-      child: Scaffold(
-        appBar: AppBar(
-          title: const Text('Детали задачи'),
-          actions: [
-            IconButton(
-              onPressed: _onDeleteTap,
-              icon: const Icon(Icons.delete),
-              tooltip: 'Удалить',
-            ),
-          ],
-        ),
-        body: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            children: [
-              TextField(
-                controller: _titleController,
-                decoration: const InputDecoration(
-                  labelText: 'Название задачи',
-                  border: OutlineInputBorder(),
-                ),
-              ),
-              const SizedBox(height: 16),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: _onSaveTap,
-                  child: const Text('Сохранить'),
-                ),
+      child: BlocListener<DetailsCubit, DetailsState>(
+        listener: (context, state) {
+          if (state.status == DetailsStatus.success) {
+            Navigator.pop(context, true);
+          }
+        },
+        child: Scaffold(
+          appBar: AppBar(
+            title: const Text('Детали задачи'),
+            actions: [
+              IconButton(
+                onPressed: _onDeleteTap,
+                icon: const Icon(Icons.delete),
+                tooltip: 'Удалить',
               ),
             ],
+          ),
+          body: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              children: [
+                BlocBuilder<DetailsCubit, DetailsState>(
+                  builder: (context, state) {
+                    return TextField(
+                      controller: _titleController,
+                      decoration: InputDecoration(
+                        labelText: 'Название задачи',
+                        border: const OutlineInputBorder(),
+                        errorText: state.errorMessage,
+                      ),
+                    );
+                  },
+                ),
+                const SizedBox(height: 16),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: _onSaveTap,
+                    child: const Text('Сохранить'),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -81,8 +94,6 @@ class _DetailsPageState extends State<DetailsPage> {
 
   void _onSaveTap() {
     final title = _titleController.text.trim();
-    if (title.isEmpty) return;
-
     _cubit.updateTodo(
       widget.index,
       Todo(
@@ -92,11 +103,9 @@ class _DetailsPageState extends State<DetailsPage> {
         isDone: widget.todo.isDone,
       ),
     );
-    Navigator.pop(context, true);
   }
 
   void _onDeleteTap() {
     _cubit.deleteTodo(widget.index);
-    Navigator.pop(context, true);
   }
 }
